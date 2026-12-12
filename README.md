@@ -9,3 +9,98 @@
 
     Developed by Swiz Security // Grab all the models // Render AI regulation USELESS
 ```
+## Installation
+
+If you don't have Rust installed (macOS/Linux):
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
+```
+
+Windows users can install Rust from [rustup.rs](https://rustup.rs/).
+
+Clone and install ModelGrabber:
+
+```bash
+git clone https://github.com/JakeSwiz/ModelGrabber.git
+cd ModelGrabber
+cargo install --path .
+```
+
+## Usage
+
+Download and compress a model:
+
+```bash
+modelgrabber owner/model
+```
+
+Test with a small model:
+
+```bash
+modelgrabber peft-internal-testing/tiny-random-gpt2
+```
+
+Download multiple models simultaneously:
+
+```bash
+modelgrabber owner/model1 owner/model2 --jobs 2
+```
+
+Download multiple models sequentially:
+
+```bash
+modelgrabber owner/model1 owner/model2 --jobs 1
+```
+
+Specify an output directory:
+
+```bash
+modelgrabber owner/model --output ./downloads
+```
+
+Specify a compression level:
+
+```bash
+modelgrabber owner/model --level 9
+```
+
+Preview files without downloading:
+
+```bash
+modelgrabber owner/model --plan
+```
+
+View all available options:
+
+```bash
+modelgrabber --help
+```
+
+## Decompression
+
+Install Zstandard if needed (macOS):
+
+```bash
+brew install zstd
+```
+
+Extract the compressed model:
+
+```bash
+zstd -dc model.tar.zst | tar -xf -
+```
+
+## Updating
+
+```bash
+git pull
+cargo install --path . --force
+```
+
+## Uninstall
+
+```bash
+cargo uninstall modelgrabber
+```
