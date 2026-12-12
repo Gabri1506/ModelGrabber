@@ -215,9 +215,9 @@ pub(crate) async fn run(
         .join(&commit);
     let output = directory.join(format!("{selection}-z{}.tar.zst", args.level));
     eprintln!(
-        "[PLAN] {label}: {} files, {:.2} GiB",
+        "[PLAN] {label}: {} files, {}",
         entries.len(),
-        gib(total)
+        format_size(total)
     );
 
     // Metadata only
@@ -290,11 +290,11 @@ pub(crate) async fn run(
     .await
     .context("compression worker panicked or was cancelled")??;
 
-    // This ratio compares selected file bytes against the final archive, including its manifest.
+    // Calculate how much space was saved after compression.
     eprintln!(
-        "[DONE] {label}: {:.2} GiB -> {:.2} GiB, {:.1}% saved, {:.1}s total\n       {}",
-        gib(report.input_bytes),
-        gib(report.output_bytes),
+        "[DONE] {label}: {} -> {}, {:.1}% saved, {:.1}s total\n       {}",
+        format_size(report.input_bytes),
+        format_size(report.output_bytes),
         100.0 * (1.0 - report.output_bytes as f64 / report.input_bytes.max(1) as f64),
         start.elapsed().as_secs_f64(),
         report.path.display()
@@ -302,8 +302,18 @@ pub(crate) async fn run(
     Ok(())
 }
 
-fn gib(bytes: u64) -> f64 {
-    bytes as f64 / 1073741824.0
+// Obtain file size and scale it to the appropriate unit.
+fn format_size(bytes: u64) -> String {
+    let units = ["B", "KiB", "MiB", "GiB", "TiB"];
+    let mut size = bytes as f64;
+    let mut unit = 0;
+
+    while size >= 1024.0 && unit < units.len() - 1 {
+        size /= 1024.0;
+        unit += 1;
+    }
+
+    format!("{:.2} {}", size, units[unit])
 }
 
 #[cfg(test)]

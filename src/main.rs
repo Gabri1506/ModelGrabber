@@ -1,6 +1,6 @@
 // Allowing people to hoard AI models in masses due to possibility of an "AI regulation" lol
 
-// main -> CLI and job scheduling. 
+// main -> CLI and job scheduling.
 mod archive;
 mod download;
 
@@ -12,7 +12,8 @@ use std::{num::NonZeroUsize, path::PathBuf, sync::Arc};
 use tokio::sync::Semaphore;
 
 fn print_banner() {
-    println!(r#"
+    println!(
+        r#"
     __  ___          __     __ ______          __    __
    /  |/  /___  ____/ /__  / // ____/________ _/ /_  / /_  ___  _____
   / /|_/ / __ \/ __  / _ \/ // / __/ ___/ __ `/ __ \/ __ \/ _ \/ ___/
@@ -20,11 +21,13 @@ fn print_banner() {
 /_/  /_/\____/\__,_/\___/_/ \____/_/   \__,_/_.___/_.___/\___/_/
 
     Developed by Swiz Security // Grab all the models // Render AI regulation USELESS
-"#);
+"#
+    );
 }
 
 fn print_sponge() {
-    println!(r#"
+    println!(
+        r#"
               ___
              /   `.
             /  .   \
@@ -58,7 +61,8 @@ fn print_sponge() {
        (______)                (____)
 
        "wErE gOnNa ReGuLaTe Ai"
-    "#);
+    "#
+    );
 }
 
 #[derive(Debug, Parser)]
@@ -108,7 +112,6 @@ pub(crate) struct Args {
 // macro to create the Tokio runtime and runs the async main function on it.
 #[tokio::main]
 async fn main() -> Result<()> {
-
     // cool ahh banner
     print_banner();
 
@@ -123,7 +126,9 @@ async fn main() -> Result<()> {
     let compression = Arc::new(Semaphore::new(args.compression_jobs.get()));
 
     // Check model ID and filter up front so bad input fails before a download starts.
-    let mut targets = args.models.iter()
+    let mut targets = args
+        .models
+        .iter()
         .map(|id| download::Target::parse(id))
         .collect::<Result<Vec<_>>>()?;
     // No reason to process the exact same model/revision twice in one run.
@@ -131,20 +136,23 @@ async fn main() -> Result<()> {
     targets.dedup();
     let filters = Arc::new(download::Filters::new(&args.include, &args.exclude)?);
 
-    let mut tasks = stream::iter(targets).map(|target| {
-        // Clone the SDK client handle and the Arc pointers for this job.
-        let client = client.clone();
-        let args = Arc::clone(&args);
-        let network = Arc::clone(&network);
-        let compression = Arc::clone(&compression);
-        let filters = Arc::clone(&filters);
-        // Move these handles into the future so it owns them across await points.
-        async move {
-            let label = target.label();
-            let result = download::run(client, target, args, filters, network, compression).await;
-            (label, result)
-        }
-    }).buffer_unordered(args.jobs.get());
+    let mut tasks = stream::iter(targets)
+        .map(|target| {
+            // Clone the SDK client handle and the Arc pointers for this job.
+            let client = client.clone();
+            let args = Arc::clone(&args);
+            let network = Arc::clone(&network);
+            let compression = Arc::clone(&compression);
+            let filters = Arc::clone(&filters);
+            // Move these handles into the future so it owns them across await points.
+            async move {
+                let label = target.label();
+                let result =
+                    download::run(client, target, args, filters, network, compression).await;
+                (label, result)
+            }
+        })
+        .buffer_unordered(args.jobs.get());
 
     // A failed model should not kill the other jobs. Finish the queue and
     // return a nonzero exit status if anything failed.
