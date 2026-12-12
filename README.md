@@ -1,2 +1,11 @@
-# ModelGrabber
-Rendering AI regulation USELESS by giving people easier ways to download models on Hugging Face.
+# Gotta Grab em' All!
+
+```
+    __  ___          __     __ ______          __    __
+   /  |/  /___  ____/ /__  / // ____/________ _/ /_  / /_  ___  _____
+  / /|_/ / __ \/ __  / _ \/ // / __/ ___/ __ `/ __ \/ __ \/ _ \/ ___/
+ / /  / / /_/ / /_/ /  __/ // /_/ / /  / /_/ / /_/ / /_/ /  __/ /
+/_/  /_/\____/\__,_/\___/_/ \____/_/   \__,_/_.___/_.___/\___/_/
+
+    Developed by Swiz Security // Grab all the models // Render AI regulation USELESS
+```
