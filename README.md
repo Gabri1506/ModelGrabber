@@ -104,3 +104,7 @@ cargo install --path . --force
 ```bash
 cargo uninstall modelgrabber
 ```
+
+## License
+
+ModelGrabber is licensed under the [MIT License](LICENSE).
