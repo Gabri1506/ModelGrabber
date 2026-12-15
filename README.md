@@ -59,6 +59,11 @@ Specify an output directory:
 ```bash
 modelgrabber owner/model --output ./downloads
 ```
+Keep the Hugging face download cache on another drive (e.g external disk)
+```bash
+modelgrabber owner/model --cache-dir /Volumes/Disk/hf-cache/ --output /Volumes/Disk/models
+```
+Without `--cache-dir`, the cache location comes from `HF_HUB_CACHE`, then `HF_HOME`, then `.cache/huggingface/hub`.
 
 Specify a compression level:
 
